@@ -64,6 +64,7 @@ export function RoomBuilder({ initial }: { initial: RoomStep }) {
   const [toast, setToast] = useState("");
   const [view, setView] = useState<"2d" | "3d" | "walk">(step === "ar" ? "3d" : "2d");
   const planRef = useRef<HTMLDivElement>(null);
+  const nextId = useRef(1);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2000); };
@@ -94,7 +95,7 @@ export function RoomBuilder({ initial }: { initial: RoomStep }) {
   const addItem = (pid: string, name: string) => {
     const p = byId(pid);
     const round = /lamp/i.test(pid);
-    const id = `${pid}-${Date.now()}`;
+    const id = `${pid}-${nextId.current++}`;
     setHist((h) => [...h, items]);
     setItems([...items, { id, name, x: 44, y: 44, w: round ? 8 : 16, h: round ? 8 : 10, round, product: pid }]);
     setSel(id);

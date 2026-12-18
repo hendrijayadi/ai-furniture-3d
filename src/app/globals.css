@@ -429,3 +429,38 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
   .editor-stage { min-height: 460px; }
 }
 .input select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+
+/* ---------- Settings, billing, profile, help ---------- */
+.settings-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-nav { border-radius: var(--r-3xl); padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; }
+.settings-nav .list-row { padding: 9px 12px; }
+.setting-row { padding: 12px 0; border-bottom: 1px solid var(--border-subtle); }
+.theme-card { border-radius: var(--r-2xl); padding: 6px 6px 12px; background: var(--surface-field); border: 1px solid transparent; text-align: left; display: flex; flex-direction: column; gap: 12px; cursor: pointer; }
+.theme-card.active { border-color: var(--accent-400); background: linear-gradient(180deg, transparent 40%, #f59a5522); }
+.theme-prev { height: 104px; border-radius: 12px; display: grid; grid-template-columns: 30% 1fr; gap: 12px; padding: 10px; position: relative; overflow: hidden; }
+.theme-prev .sq { border-radius: 8px; }
+.theme-prev .ci { width: 42px; height: 42px; border-radius: 50%; background: #c99a6b; position: absolute; left: 52%; top: 26px; }
+.theme-prev .bar { position: absolute; right: 16px; bottom: 12px; width: 56px; height: 16px; border-radius: 99px; background: var(--accent-gradient); }
+.accent-dot { width: 28px; height: 28px; border-radius: 50%; display: block; outline-offset: 2px; }
+.accent-dot.active { outline: 2px solid var(--text-primary); }
+.plan { border-radius: var(--r-3xl); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.plan.featured { border-color: var(--accent-400); background: linear-gradient(180deg, #f59a5522, #f59a5508); }
+.plan ul { display: flex; flex-direction: column; gap: 14px; list-style: none; padding: 16px 0 0; margin: 0; border-top: 1px solid var(--border-subtle); }
+.plan li { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--text-body); }
+.plan li svg { color: var(--success); }
+.plan.featured li svg { color: var(--accent-400); }
+.price { font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -.02em; color: var(--text-primary); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding-top: 8px; }
+.bars span { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--surface-strong); min-height: 4px; position: relative; }
+.bars span.hi { background: var(--accent-gradient); }
+.bars span:hover::after { content: attr(data-v); position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--text-primary); white-space: nowrap; }
+.pay-opt { border-radius: var(--r-xl); padding: 14px; background: var(--surface-field); border: 1px solid transparent; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--text-body); cursor: pointer; }
+.pay-opt.active { border-color: var(--accent-400); color: var(--text-primary); }
+.big-404 { font-size: clamp(120px, 18vw, 200px); line-height: .9; font-weight: 500; letter-spacing: -.04em; color: var(--text-primary); opacity: .16; }
+.center-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; position: relative; z-index: 1; }
+.int-logo { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 600; font-size: 15px; color: #fff; flex: none; }
+@media (max-width: 1100px) { .settings-grid { grid-template-columns: 1fr; } .settings-nav { position: static; flex-direction: row; overflow-x: auto; } .settings-nav > div { flex-direction: row; align-items: center; } .settings-nav .para-xs { display: none; } .settings-nav .list-row { white-space: nowrap; } }
+[data-accent="sage"] { --accent-100: #d6ecd0; --accent-400: #7fa67a; --accent-600: #4f7a4b; }
+[data-accent="ocean"] { --accent-100: #cfe3ff; --accent-400: #4d8fdb; --accent-600: #2a5fae; }
+[data-accent="rose"] { --accent-100: #ffd1da; --accent-400: #e06a7e; --accent-600: #b23d55; }
+[data-accent="graphite"] { --accent-100: #e4e4e7; --accent-400: #8e8e93; --accent-600: #55555a; }
