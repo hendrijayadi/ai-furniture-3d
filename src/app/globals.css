@@ -464,3 +464,7 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 [data-accent="ocean"] { --accent-100: #cfe3ff; --accent-400: #4d8fdb; --accent-600: #2a5fae; }
 [data-accent="rose"] { --accent-100: #ffd1da; --accent-400: #e06a7e; --accent-600: #b23d55; }
 [data-accent="graphite"] { --accent-100: #e4e4e7; --accent-400: #8e8e93; --accent-600: #55555a; }
+.editor-canvas { position: absolute; inset: -16px; z-index: 0; overflow: hidden; border-radius: 0; }
+.editor-mini { position: absolute; left: 304px; top: 60px; z-index: 5; padding: 0 !important; }
+.editor-chip { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); padding: 6px 8px 6px 12px; border-radius: 999px; z-index: 9; white-space: nowrap; }
+.stage-3d { overflow: visible; }

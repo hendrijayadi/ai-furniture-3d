@@ -8,6 +8,8 @@ import {
   ArrowUpRight01Icon, Globe02Icon, Tag01Icon, FavouriteIcon, FolderAddIcon, Download04Icon, Alert02Icon, CustomerSupportIcon,
   Undo02Icon, Delete02Icon, Coins01Icon,
 } from "@hugeicons/core-free-icons";
+import { paramsForImg, type Params } from "../three";
+import { applyPrompt } from "../three/ai";
 import { Icon } from "../Icon";
 import { StudioShell, Float, KV } from "../StudioShell";
 import { Stage } from "../Stage";
@@ -67,6 +69,7 @@ export function GenerateRun() {
   const [activeVersion, setActiveVersion] = useState(1);
   const [regen, setRegen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [vparams, setVparams] = useState<Record<string, Params>>({});
   const vlist = variationsByCat[cat] ?? variationsByCat.Tables;
   const hero = byId(vlist[variant]);
   const title = prompt.length > 34 ? hero.name : prompt;
@@ -86,9 +89,13 @@ export function GenerateRun() {
     const t = setTimeout(() => {
       setRegen(false);
       setVersions((v) => [{ n: v.length + 1, d: `${refine.split(" ").slice(0, 3).join(" ")} · now` }, ...v.map((x, i) => (i === 0 ? { ...x, d: x.d.replace("now", "4 min ago") } : x))]);
-      setActiveVersion(versions.length + 1);
+      const n = versions.length + 1;
+      const base = vparams[`${hero.id}:${activeVersion}`] ?? paramsForImg(hero.img);
+      if (base) setVparams((m) => ({ ...m, [`${hero.id}:${n}`]: applyPrompt(base, refine, strength).next }));
+      setActiveVersion(n);
     }, 1800);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regen, refine, versions.length]);
 
   const stepIdx = Math.min(4, Math.floor(pct / 20));
@@ -165,7 +172,7 @@ export function GenerateRun() {
   const refining = phase === "refine";
   return (
     <StudioShell title={title} sub={refining ? `Refining variation ${variant + 1}` : `${vars} variations · Just now`} back="/generate"
-      right={!refining && <Link href="/editor" className="btn btn-primary">Open in editor <Icon icon={ArrowUpRight01Icon} size={16} /></Link>}>
+      right={!refining && <Link href={`/editor?product=${hero.id}`} className="btn btn-primary">Open in editor <Icon icon={ArrowUpRight01Icon} size={16} /></Link>}>
       {refining ? (
         <Float style={{ left: 0, top: 64, width: 300 }} className="col g12">
           <div className="col g2"><span className="label-lg">Refine</span><span className="para-xs t-secondary">Say what to change</span></div>
@@ -215,7 +222,7 @@ export function GenerateRun() {
             {refining ? <span className="row g6" style={{ padding: "0 8px" }}><span className="t-accent"><Icon icon={MagicWand01Icon} size={14} /></span>Showing your edits on version {activeVersion}</span>
               : <><span className="tag accent" style={{ padding: "3px 8px" }}>Variation {variant + 1}</span><span style={{ paddingRight: 8 }}>{hero.name}</span></>}
           </span>
-          <Stage img={hero.img} alt={hero.name} style={{ width: "100%", filter: regen ? "blur(4px) brightness(.7)" : refining && activeVersion > 1 ? "brightness(.85) saturate(1.15)" : undefined, transition: "filter .4s" }} />
+          <Stage img={hero.img} alt={hero.name} params={vparams[`${hero.id}:${activeVersion}`]} style={{ width: "100%", filter: regen ? "blur(4px) brightness(.7)" : refining && activeVersion > 1 ? "brightness(.85) saturate(1.15)" : undefined, transition: "filter .4s" }} />
         </div>
       </div>
       <div className="studio-bottom glass">

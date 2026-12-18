@@ -7,6 +7,7 @@ import { ArrowRight01Icon, Cursor01Icon, PaintBoardIcon, Layers01Icon, SparklesI
 import { Icon } from "@/components/Icon";
 import { BrandLockup } from "@/components/Brand";
 import { Backdrop } from "@/components/Backdrop";
+import { defaults } from "@/components/three";
 import { Stage } from "@/components/Stage";
 
 const tips = [
@@ -59,7 +60,7 @@ export default function Tour() {
           </div>
         </div>
         <div className="row center" style={{ position: "absolute", inset: 0, ...dim("model") }}>
-          <Stage img="/products/oak-round-table.webp" style={{ width: "min(560px,60vw)", filter: mat === 1 ? "brightness(.7) saturate(1.2)" : mat === 2 ? "grayscale(.6) brightness(1.1)" : mat === 3 ? "brightness(.45)" : undefined }} />
+          <Stage img="/products/oak-round-table.webp" params={defaults("roundtable", { frame: ["oak", "walnut", "ash", "black-ash"][mat], accent: ["oak", "walnut", "marble", "black-ash"][mat] })} style={{ width: "min(560px,60vw)" }} />
         </div>
         <div className="glass row g10" style={{ position: "absolute", left: "50%", bottom: 40, transform: "translateX(-50%)", width: "min(560px,90%)", height: 60, padding: "8px 8px 8px 16px", borderRadius: 28, ...dim("prompt") }}>
           <span className="t-secondary"><Icon icon={SparklesIcon} /></span>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft01Icon, FavouriteIcon, Download04Icon, Add01Icon, Globe02Icon, ThreeDViewIcon, RulerIcon, Sun03Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { Viewport3D, paramsForImg } from "../three";
 import { Icon } from "../Icon";
 import { AppShell } from "../AppShell";
 import { byId, products } from "@/lib/data";
@@ -14,8 +15,14 @@ export function AssetDetail({ id }: { id: string }) {
   const [fin, setFin] = useState(0);
   const [img, setImg] = useState(0);
   const [fav, setFav] = useState(false);
+  const [spin, setSpin] = useState(true);
+  const [measure, setMeasure] = useState(false);
+  const [day, setDay] = useState(false);
   const [added, setAdded] = useState(false);
   const gallery = [p, ...products.filter((x) => x.category === p.category && x.id !== p.id)].slice(0, 5);
+  const finishWood = ["oak", "smoked-oak", "black-ash", "lacquer"][fin];
+  const baseModel = paramsForImg(gallery[img].img);
+  const model = baseModel && (img === 0 ? { ...baseModel, frame: finishWood, accent: ["coffee", "roundtable", "shelf"].includes(baseModel.kind) ? finishWood : baseModel.accent } : baseModel);
   const pairs = products.filter((x) => x.category !== p.category).slice(0, 3);
   return (
     <AppShell title={<div className="row g12"><Link href="/library" className="icon-btn glass" aria-label="Back"><Icon icon={ArrowLeft01Icon} size={18} /></Link><div className="col g2"><h1 className="h4">{p.name}</h1><p className="para-sm t-secondary">{p.category} · by Forma Studio</p></div></div>}
@@ -27,8 +34,16 @@ export function AssetDetail({ id }: { id: string }) {
       <div className="row g20 gen-grid" style={{ alignItems: "flex-start" }}>
         <div className="col g12 grow">
           <div className="media" style={{ aspectRatio: "1.45", borderRadius: 22, border: "1px solid var(--border-tile)" }}>
-            <img src={gallery[img].img} alt={p.name} style={{ filter: img === 0 ? finishes[fin].f || undefined : undefined, transition: "filter .3s" }} />
-            <div className="glass row g4" style={{ position: "absolute", left: 12, top: 12, padding: 4, borderRadius: 999 }}>{[Globe02Icon, ThreeDViewIcon, RulerIcon, Sun03Icon].map((ic, i) => <button key={i} className={`icon-btn sm ${i === 1 ? "active" : ""}`} style={i === 1 ? { background: "var(--surface-strong)" } : undefined}><Icon icon={ic} size={16} /></button>)}</div>
+            {model ? (
+              <Viewport3D models={[{ p: model, id: gallery[img].id }]} autoRotate={spin} measure={measure ? "cm" : null} env={day ? "Daylight" : "Studio"} mood={day ? "Natural" : "Studio"} fitPadding={1.15} style={{ position: "absolute", inset: 0 }} />
+            ) : <img src={gallery[img].img} alt={p.name} />}
+            <div className="glass row g4" style={{ position: "absolute", left: 12, top: 12, padding: 4, borderRadius: 999 }}>
+              {([[Globe02Icon, "Auto-rotate", spin, () => setSpin(!spin)], [ThreeDViewIcon, "Open in 3D editor", false, null], [RulerIcon, "Dimensions", measure, () => setMeasure(!measure)], [Sun03Icon, "Daylight", day, () => setDay(!day)]] as const).map(([ic, label, on, fn]) => (
+                fn ? <button key={label} title={label} aria-label={label} onClick={fn} className="icon-btn sm" style={on ? { background: "var(--surface-strong)", color: "var(--text-accent)" } : undefined}><Icon icon={ic} size={16} /></button>
+                  : <Link key={label} title={label} aria-label={label} href={`/editor?product=${gallery[img].id}`} className="icon-btn sm"><Icon icon={ic} size={16} /></Link>
+              ))}
+            </div>
+            <span className="para-xs t-secondary" style={{ position: "absolute", left: 16, bottom: 12, pointerEvents: "none" }}>Drag to rotate · scroll to zoom</span>
             <Link href="/room/ar" className="btn btn-inverse btn-sm" style={{ position: "absolute", right: 12, top: 12 }}>View in AR <Icon icon={SmartPhone01Icon} size={14} /></Link>
           </div>
           <div className="row g8">{gallery.map((g, i) => <button key={g.id} onClick={() => setImg(i)} className="thumb" style={{ width: 72, height: 56, borderRadius: 12, border: img === i ? "2px solid var(--border-selected)" : "1px solid var(--border-tile)" }}><img src={g.img} alt="" /></button>)}</div>

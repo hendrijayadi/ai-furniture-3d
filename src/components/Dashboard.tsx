@@ -62,7 +62,7 @@ export function DashboardBody() {
       </div>
       <SectionHeader title="Recent projects" sub="5 of 24 projects" action={<Link href="/projects" className="btn btn-ghost btn-sm">View all <Icon icon={ArrowRight01Icon} size={16} /></Link>} />
       <div className="grid-5">
-        {recent.map((p, i) => <AssetCard key={p.id} img={byId(p.product).img} title={p.name} meta={p.edited} href="/editor" selected={i === 0} />)}
+        {recent.map((p, i) => <AssetCard key={p.id} img={byId(p.product).img} title={p.name} meta={p.edited} href={`/editor?product=${p.product}`} selected={i === 0} />)}
       </div>
       <div className="grid-2">
         <section className="glass col g12" style={{ borderRadius: 18, padding: 20 }}>

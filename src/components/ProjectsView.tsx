@@ -211,7 +211,7 @@ export function ProjectsView({ folderId, startFiltered = false }: { folderId?: s
             <div className={showFilters ? "grid-4" : "grid-5"}>
               {list.map((r) => (
                 <div key={r.id} style={{ position: "relative" }} onMouseDown={() => setSelected(r.id)}>
-                  <AssetCard img={byId(r.product).img} title={r.name} meta={`${showFilters ? r.category : r.room} · ${showFilters ? r.material : r.edited.replace("Edited ", "Edited ")}`} href="/editor" selected={!showFilters && selected === r.id} />
+                  <AssetCard img={byId(r.product).img} title={r.name} meta={`${showFilters ? r.category : r.room} · ${showFilters ? r.material : r.edited.replace("Edited ", "Edited ")}`} href={`/editor?product=${r.product}`} selected={!showFilters && selected === r.id} />
                   <div style={{ position: "absolute", top: 14, right: 14 }}><CardMenu row={r} onDelete={() => setDel(r)} /></div>
                 </div>
               ))}
@@ -223,7 +223,7 @@ export function ProjectsView({ folderId, startFiltered = false }: { folderId?: s
                 <tbody>
                   {list.map((r) => (
                     <tr key={r.id}>
-                      <td><Link href="/editor" className="row g12"><span className="thumb" style={{ width: 36, height: 36, borderRadius: 10 }}><img src={byId(r.product).img} alt="" /></span><span className="col"><span className="label-sm t-primary">{r.name}</span><span className="para-xs t-secondary">{r.room}</span></span></Link></td>
+                      <td><Link href={`/editor?product=${r.product}`} className="row g12"><span className="thumb" style={{ width: 36, height: 36, borderRadius: 10 }}><img src={byId(r.product).img} alt="" /></span><span className="col"><span className="label-sm t-primary">{r.name}</span><span className="para-xs t-secondary">{r.room}</span></span></Link></td>
                       <td className="para-sm">{r.dims}</td>
                       <td className="para-sm">{r.edited.replace("Edited ", "")}</td>
                       <td><span className="avatar">{r.owner}</span></td>

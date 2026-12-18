@@ -66,7 +66,7 @@ export default function Welcome() {
         </section>
 
         <section className="welcome-stage hide-sm">
-          <Stage img={stageImg} alt={c.name} style={{ width: "100%", maxWidth: 660 }} />
+          <Stage img={stageImg} alt={c.name} fit={1.3} style={{ width: "100%", maxWidth: 660 }} />
           <div className="glass col g12 welcome-spec" style={{ padding: 16, borderRadius: 28, width: 248 }}>
             <div className="col g2">
               <span className="label-md">{c.name}</span>
