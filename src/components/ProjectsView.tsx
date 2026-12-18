@@ -164,7 +164,7 @@ export function ProjectsView({ folderId, startFiltered = false }: { folderId?: s
           {showFilters ? (
             <div className="col g12">
               <div className="row between">
-                <div className="col g2"><span className="label-lg">{list.length} results{q && ` for “${q}”`}</span><span className="para-xs t-secondary">{active.length ? active.join(", ") : "All categories"} · last 30 days</span></div>
+                <div className="col g2"><span className="label-lg">{list.length} result{list.length === 1 ? "" : "s"}{q && ` for “${q}”`}</span><span className="para-xs t-secondary">{active.length ? active.join(", ") : "All categories"} · last 30 days</span></div>
                 <div className="row g8">
                   <button className="btn btn-secondary glass" onClick={() => setSort(sort === "Name" ? "Best match" : "Name")}>Sort: {sort === "Name" ? "Name" : "Best match"} <Icon icon={SortingDownIcon} size={16} /></button>
                   <button className="btn btn-ghost" onClick={() => { setShowFilters(false); clear(); }}>Close search</button>
