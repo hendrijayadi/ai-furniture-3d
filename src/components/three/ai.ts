@@ -98,14 +98,20 @@ export function remix(p: Params, creativity: number, seed: number): Params {
   return n;
 }
 
-export function describe(p: Params) {
-  const f = matById(p.frame).label, c = matById(p.fabric).label;
+export const shortMat = (id: string) => { const w = matById(id).label.replace(/^Natural /, "").split(" ").pop() ?? ""; return w.charAt(0).toUpperCase() + w.slice(1); };
+
+export function describe(p: Params, style = "") {
+  const f = matById(p.frame).label.replace(/^Natural /, ""), c = matById(p.fabric).label;
   const legs = { tapered: "tapered legs", straight: "straight legs", hairpin: "hairpin legs", sled: "a sled base", swivel: "a swivel base" }[p.legs];
   switch (p.kind) {
     case "arclamp": return `Arc floor lamp, ${matById(p.metal).label.toLowerCase()} arm, ${matById(p.accent).label.toLowerCase()} base, ${c.toLowerCase()} shade.`;
     case "tablelamp": return `Table lamp with a ${matById(p.accent).label.toLowerCase()} body and pleated ${c.toLowerCase()} shade.`;
     case "coffee": case "roundtable": return `${KIND_LABEL[p.kind]} in ${f.toLowerCase()} with a ${matById(p.accent).label.toLowerCase()} top on ${legs}.`;
     case "sideboard": case "shelf": return `${KIND_LABEL[p.kind]} in ${f.toLowerCase()}${p.kind === "sideboard" ? ", ribbed doors" : ""}, ${matById(p.metal).label.toLowerCase()} details.`;
-    default: return `${p.back === "high" ? "High-back" : "Low"} ${KIND_LABEL[p.kind].toLowerCase()}, ${f.toLowerCase()} frame on ${legs}, ${c.toLowerCase()} upholstery${p.arms === "thin" ? ", slim arms" : p.arms === "none" ? ", armless" : ""}.`;
+    default: {
+      const lg = { tapered: "tapered", straight: "straight-leg", hairpin: "hairpin-leg", sled: "sled-base", swivel: "swivel" }[p.legs];
+      const seat = Math.round((p.kind === "sofa" ? 44 : p.kind === "diningchair" ? 46 : 42) * p.sy);
+      return `${p.back === "high" ? "High-back" : "Low"}${style ? ` ${style}` : ""} ${KIND_LABEL[p.kind].toLowerCase()}, ${lg} ${f.toLowerCase()} frame, ${c.toLowerCase()} cushions${p.arms === "thin" ? ", slim arms" : p.arms === "none" ? ", armless" : ""}, ${seat} cm seat height.`;
+    }
   }
 }

@@ -111,12 +111,16 @@ function circle(r: number, from = 0, to = Math.PI * 2, n = 128): V3[] {
 
 function Ring({ r, light }: { r: number; light: boolean }) {
   const c = light ? "#1d1b19" : "#f4efe9";
-  const arc = useMemo(() => circle(r, Math.PI * 0.15, Math.PI * 0.95), [r]);
+  const arc = useMemo(() => circle(r * 0.9, Math.PI * 0.12, Math.PI * 1.05), [r]);
+  const colors = useMemo(() => {
+    const a = new THREE.Color(light ? "#e8d9c8" : "#3a2216"), m = new THREE.Color("#d8662b"), b = new THREE.Color(c);
+    return arc.map((_, i) => { const t = 1 - i / (arc.length - 1); const col = t < 0.6 ? a.clone().lerp(m, t / 0.6) : m.clone().lerp(b, (t - 0.6) / 0.4); return col.toArray() as [number, number, number]; });
+  }, [arc, c, light]);
   const end = arc[0];
   return <group>
-    <Line points={circle(r)} color={c} lineWidth={1} dashed dashSize={0.05} gapSize={0.05} transparent opacity={0.35} />
-    <Line points={arc} color={c} lineWidth={1.6} transparent opacity={0.8} />
-    <mesh position={end}><sphereGeometry args={[0.014, 16, 12]} /><meshBasicMaterial color={c} /></mesh>
+    <Line points={circle(r)} color={light ? "#6e655c" : "#5a504a"} lineWidth={3.2} dashed dashSize={0.06} gapSize={0.035} transparent opacity={light ? 0.45 : 0.75} />
+    <Line points={arc} vertexColors={colors} lineWidth={2.4} transparent opacity={0.95} />
+    <mesh position={end}><sphereGeometry args={[0.016, 16, 12]} /><meshBasicMaterial color={c} /></mesh>
   </group>;
 }
 
@@ -191,7 +195,7 @@ function Inner(props: InnerProps) {
     const aspect = state.size.width > 0 && state.size.height > 0 ? state.size.width / state.size.height : 1;
     const fovV = rad(40), fovH = 2 * Math.atan(Math.tan(fovV / 2) * aspect);
     const dist = (r / Math.sin(Math.min(fovV, fovH) / 2)) * 0.82 * fitPadding;
-    const dir = new THREE.Vector3(0.9, 0.55, 1.1).normalize();
+    const dir = new THREE.Vector3(-0.62, 0.5, 1.15).normalize();
     cam.position.copy(c.clone().add(dir.multiplyScalar(dist)));
     if (cam instanceof THREE.OrthographicCamera) cam.zoom = (Math.max(200, Math.min(state.size.height, state.size.width)) / (r * 1.9 * fitPadding)) * (zoom / 100);
     cam.near = 0.01; cam.far = 100;

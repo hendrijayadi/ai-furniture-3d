@@ -468,3 +468,4 @@ input[type="range"].range::-moz-range-thumb { width: 16px; height: 16px; border-
 .editor-mini { position: absolute; left: 304px; top: 60px; z-index: 5; padding: 0 !important; }
 .editor-chip { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); padding: 6px 8px 6px 12px; border-radius: 999px; z-index: 9; white-space: nowrap; }
 .stage-3d { overflow: visible; }
+.rail-item.active-soft { background: var(--surface-strong); color: var(--text-primary); }

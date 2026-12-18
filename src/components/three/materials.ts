@@ -7,7 +7,7 @@ export type MatDef = { id: string; label: string; group: MatGroup; color: string
 const sw = (a: string, b: string) => `linear-gradient(135deg, ${a}, ${b})`;
 
 export const MATERIALS: MatDef[] = [
-  { id: "oak", label: "Natural oak", group: "Wood", color: "#c9965f", tex: "wood", rough: 0.55, swatch: sw("#d9b07c", "#b98a55") },
+  { id: "oak", label: "Natural oak", group: "Wood", color: "#cba174", tex: "wood", rough: 0.55, swatch: sw("#d9b07c", "#b98a55") },
   { id: "smoked-oak", label: "Smoked oak", group: "Wood", color: "#6e5039", tex: "wood", rough: 0.55, swatch: sw("#8a6a4e", "#5d4532") },
   { id: "walnut", label: "Walnut", group: "Wood", color: "#5a3720", tex: "wood", rough: 0.5, swatch: sw("#6a452b", "#3e2615") },
   { id: "teak", label: "Teak", group: "Wood", color: "#9c6a3c", tex: "wood", rough: 0.5, swatch: sw("#b07a47", "#80522b") },
@@ -16,7 +16,7 @@ export const MATERIALS: MatDef[] = [
   { id: "birch", label: "Birch ply", group: "Wood", color: "#dcc196", tex: "wood", rough: 0.6, swatch: sw("#e6cfa6", "#cdb28a") },
   { id: "rattan", label: "Rattan", group: "Wood", color: "#c49a60", tex: "rattan", rough: 0.7, swatch: "repeating-linear-gradient(45deg,#c9a36b 0 4px,#b38b55 4px 8px)" },
   { id: "lacquer", label: "White lacquer", group: "Wood", color: "#efebe4", tex: "lacquer", rough: 0.25, swatch: sw("#f2eee8", "#d8d2c8") },
-  { id: "boucle", label: "Oatmeal bouclé", group: "Fabric", color: "#d6c9b5", tex: "boucle", rough: 0.95, sheen: true, swatch: sw("#e2d8c8", "#c4b59e") },
+  { id: "boucle", label: "Oatmeal bouclé", group: "Fabric", color: "#b3a28d", tex: "boucle", rough: 0.95, sheen: true, swatch: sw("#e2d8c8", "#c4b59e") },
   { id: "cream-boucle", label: "Cream bouclé", group: "Fabric", color: "#ece4d6", tex: "boucle", rough: 0.95, sheen: true, swatch: sw("#f4eee4", "#d9cfbf") },
   { id: "olive", label: "Olive linen", group: "Fabric", color: "#7c8a5a", tex: "linen", rough: 0.9, sheen: true, swatch: sw("#93a06d", "#66734a") },
   { id: "sage", label: "Sage velvet", group: "Fabric", color: "#8fa38a", tex: "linen", rough: 0.8, sheen: true, swatch: sw("#a6b8a1", "#73876e") },

@@ -183,30 +183,65 @@ function Legs({ p, w, d, h, inset = 0.04, wood }: { p: Params; w: number; d: num
 }
 
 /* ---------- models ---------- */
+const UP = new THREE.Vector3(0, 1, 0);
+/** A rounded beam or rod running from point a to point b. */
+function Beam({ part, mat, a, b, w, h, round, ex = [0, 0, 0], taper = 1 }: { part: string; mat: string; a: V3; b: V3; w: number; h?: number; round?: boolean; ex?: V3; taper?: number }) {
+  const { pos, rot, len } = useMemo(() => {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
+    const dir = vb.clone().sub(va); const len = dir.length();
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, dir.normalize());
+    const e = new THREE.Euler().setFromQuaternion(q);
+    return { pos: va.add(vb).multiplyScalar(0.5).toArray() as V3, rot: [e.x, e.y, e.z] as V3, len };
+  }, [a, b]);
+  if (round) return <P part={part} mat={mat} position={pos} rotation={rot} ex={ex}><cylinderGeometry args={[w / 2, (w / 2) * taper, len, 20]} /></P>;
+  return <P part={part} mat={mat} position={pos} rotation={rot} ex={ex} geo={rb(w, len + 0.01, h ?? w, Math.min(w, h ?? w) * 0.35)} />;
+}
+
 function Lounge({ p }: { p: Params }) {
-  const w = 0.72, d = 0.78, seatH = 0.4, armH = 0.62;
-  const ch = 0.12 * p.cushion, cr = Math.min(0.06, 0.035 * p.cushion);
-  const armT = p.arms === "thin" ? 0.04 : 0.075;
-  const backH = p.back === "high" ? 0.56 : 0.4;
+  const w = 0.72, d = 0.78, seatH = 0.37, armH = 0.6;
+  const x = w / 2 - 0.045;
+  const zf = d / 2 - 0.09, zb = -(d / 2 - 0.1);
+  const high = p.back === "high";
+  const topY = high ? 0.98 : 0.8, topZ = zb - (high ? 0.2 : 0.15);
+  const wood = p.legs === "tapered" || p.legs === "straight";
+  const round = p.legs === "tapered";
+  const lw = 0.044, tp = 1 - 0.45 * p.taper;
+  const armW = p.arms === "thin" ? 0.04 : 0.062;
+  const ch = 0.17 * p.cushion, cr = Math.min(0.08, 0.065 * p.cushion);
+  const backH = high ? 0.56 : 0.42;
+  // rear leg meets the back post at the seat rail
+  const kneeZ = zb - 0.02;
+  const memo = useMemo(() => ({
+    fl: [-1, 1].map((s) => ({ s, a: [s * x, 0, zf + 0.02] as V3, b: [s * x, armH, zf] as V3 })),
+    rl: [-1, 1].map((s) => ({ s, a: [s * x, 0, zb + 0.06] as V3, b: [s * x, seatH, kneeZ] as V3 })),
+    post: [-1, 1].map((s) => ({ s, a: [s * x, seatH, kneeZ] as V3, b: [s * x, topY, topZ] as V3 })),
+    side: [-1, 1].map((s) => ({ s, a: [s * x, seatH - 0.02, zf] as V3, b: [s * x, seatH - 0.02, kneeZ] as V3 })),
+    arm: [-1, 1].map((s) => ({ s, a: [s * (x + 0.004), armH + 0.016, zf + 0.05] as V3, b: [s * (x + 0.004), armH - 0.03, zb - 0.07] as V3 })),
+    rails: { f: [[-x, seatH - 0.02, zf], [x, seatH - 0.02, zf]] as [V3, V3], b: [[-x, seatH - 0.02, kneeZ], [x, seatH - 0.02, kneeZ]] as [V3, V3], t: [[-x, (seatH + topY) / 2 + 0.05, (kneeZ + topZ) / 2 - 0.02], [x, (seatH + topY) / 2 + 0.05, (kneeZ + topZ) / 2 - 0.02]] as [V3, V3] },
+  }), [x, zf, zb, kneeZ, seatH, armH, topY, topZ]);
+  const tilt = Math.atan2(topZ - kneeZ, topY - seatH);
+  const armGeo = useMemo(() => {
+    const c = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, armH - 0.005, zf + 0.06), new THREE.Vector3(0, armH + 0.014, zf - 0.02),
+      new THREE.Vector3(0, armH + 0.01, (zf + zb) / 2), new THREE.Vector3(0, armH - 0.02, zb - 0.02), new THREE.Vector3(0, armH - 0.045, zb - 0.075),
+    ]);
+    const g = new THREE.TubeGeometry(c, 48, 0.021, 14, false);
+    g.translate(0, -armH, 0); g.scale(armW / 0.042, 0.8, 1); g.translate(0, armH, 0);
+    return g;
+  }, [armH, zf, zb, armW]);
   return <group>
-    <Legs p={p} w={w} d={d} h={seatH - 0.03} wood={p.frame} />
-    <P part="frame" mat={p.frame} position={[-(w / 2 - 0.04), seatH, 0]} ex={[-0.1, 0, 0]} geo={rb(0.04, 0.06, d - 0.04, 0.008)} />
-    <P part="frame" mat={p.frame} position={[w / 2 - 0.04, seatH, 0]} ex={[0.1, 0, 0]} geo={rb(0.04, 0.06, d - 0.04, 0.008)} />
-    <P part="frame" mat={p.frame} position={[0, seatH, d / 2 - 0.04]} ex={[0, 0, 0.1]} geo={rb(w - 0.08, 0.06, 0.04, 0.008)} />
-    <P part="frame" mat={p.frame} position={[0, seatH, -(d / 2 - 0.04)]} ex={[0, 0, -0.1]} geo={rb(w - 0.08, 0.06, 0.04, 0.008)} />
-    {/* back posts */}
-    {[-1, 1].map((s) => (
-      <P key={s} part="frame" mat={p.frame} position={[s * (w / 2 - 0.04), seatH + backH / 2, -(d / 2 - 0.02) - backH * 0.09]} rotation={[-0.2, 0, 0]} ex={[s * 0.1, 0.05, -0.15]} geo={rb(0.04, backH + 0.06, 0.04, 0.008)} />
-    ))}
-    {/* arms */}
-    {p.arms !== "none" && [-1, 1].map((s) => (
-      <group key={s}>
-        <P part={s < 0 ? "armL" : "armR"} mat={p.frame} position={[s * (w / 2 - 0.035), armH, 0.02]} ex={[s * 0.18, 0.12, 0]} geo={rb(armT, 0.035, d - 0.02, 0.014)} />
-        <P part={s < 0 ? "armL" : "armR"} mat={p.frame} position={[s * (w / 2 - 0.04), (seatH + armH) / 2, d / 2 - 0.06]} ex={[s * 0.18, 0.06, 0]}><cylinderGeometry args={[0.016, 0.016, armH - seatH, 16]} /></P>
-      </group>
-    ))}
-    <P part="seat" mat={p.fabric} position={[0, seatH + 0.03 + ch / 2, 0.02]} ex={[0, 0.2, 0.05]} geo={rb(w - 0.12, ch, d - 0.12, cr)} />
-    <P part="back" mat={p.fabric} position={[0, seatH + 0.06 + backH / 2, -(d / 2 - 0.1) - backH * 0.05]} rotation={[-0.2, 0, 0]} ex={[0, 0.25, -0.2]} geo={rb(w - 0.14, backH, 0.11 * p.cushion, cr)} />
+    {wood ? <>
+      {memo.fl.map(({ s, a, b }) => <Beam key={`fl${s}`} part="legs" mat={p.frame} a={a} b={b} w={lw} round={round} taper={1 / tp} ex={[s * 0.14, -0.1, 0.1]} />)}
+      {memo.rl.map(({ s, a, b }) => <Beam key={`rl${s}`} part="legs" mat={p.frame} a={a} b={b} w={lw} round={round} taper={1 / tp} ex={[s * 0.14, -0.1, -0.1]} />)}
+    </> : <Legs p={p} w={w} d={d} h={seatH - 0.04} wood={p.frame} />}
+    {memo.post.map(({ s, a, b }) => <Beam key={`po${s}`} part="frame" mat={p.frame} a={a} b={b} w={lw} h={0.05} ex={[s * 0.14, 0.05, -0.15]} />)}
+    {memo.side.map(({ s, a, b }) => <Beam key={`si${s}`} part="frame" mat={p.frame} a={a} b={b} w={0.036} h={0.07} ex={[s * 0.12, 0, 0]} />)}
+    <Beam part="frame" mat={p.frame} a={memo.rails.f[0]} b={memo.rails.f[1]} w={0.04} h={0.07} ex={[0, 0, 0.12]} />
+    <Beam part="frame" mat={p.frame} a={memo.rails.b[0]} b={memo.rails.b[1]} w={0.04} h={0.07} ex={[0, 0, -0.12]} />
+    <Beam part="frame" mat={p.frame} a={memo.rails.t[0]} b={memo.rails.t[1]} w={0.03} h={0.05} ex={[0, 0.05, -0.18]} />
+    {p.arms !== "none" && [-1, 1].map((s) => <P key={`ar${s}`} part={s < 0 ? "armL" : "armR"} mat={p.frame} geo={armGeo} position={[s * (x + 0.004), 0, 0]} ex={[s * 0.2, 0.12, 0]} />)}
+    <P part="seat" mat={p.fabric} position={[0, seatH + 0.012 + ch / 2, 0.005]} ex={[0, 0.22, 0.06]} geo={rb(w - 0.11, ch, d - 0.17, cr)} />
+    <P part="back" mat={p.fabric} position={[0, seatH + 0.05 + backH / 2, (kneeZ + topZ) / 2 + 0.07]} rotation={[tilt, 0, 0]} ex={[0, 0.25, -0.22]} geo={rb(w - 0.13, backH, 0.15 * p.cushion, cr)} />
   </group>;
 }
 
