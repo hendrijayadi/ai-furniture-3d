@@ -222,7 +222,7 @@ export function GenerateRun() {
             {refining ? <span className="row g6" style={{ padding: "0 8px" }}><span className="t-accent"><Icon icon={MagicWand01Icon} size={14} /></span>Showing your edits on version {activeVersion}</span>
               : <><span className="tag accent" style={{ padding: "3px 8px" }}>Variation {variant + 1}</span><span style={{ paddingRight: 8 }}>{hero.name}</span></>}
           </span>
-          <Stage img={hero.img} alt={hero.name} params={vparams[`${hero.id}:${activeVersion}`]} style={{ width: "100%", filter: regen ? "blur(4px) brightness(.7)" : refining && activeVersion > 1 ? "brightness(.85) saturate(1.15)" : undefined, transition: "filter .4s" }} />
+          <Stage img={hero.img} alt={hero.name} fit={1.4} params={vparams[`${hero.id}:${activeVersion}`]} style={{ width: "100%", filter: regen ? "blur(4px) brightness(.7)" : refining && activeVersion > 1 ? "brightness(.85) saturate(1.15)" : undefined, transition: "filter .4s" }} />
         </div>
       </div>
       <div className="studio-bottom glass">

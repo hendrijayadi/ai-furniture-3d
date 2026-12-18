@@ -3,7 +3,7 @@
 import { Viewport3D, paramsForImg, type Params } from "./three";
 
 /** Product stage. Renders the live 3D model when one exists for the image, else the static render. */
-export function Stage({ img, alt = "", className = "", style, spin = true, params, interactive = true, fit = 1.05 }: { img: string; alt?: string; className?: string; style?: React.CSSProperties; spin?: boolean; params?: Params; interactive?: boolean; fit?: number }) {
+export function Stage({ img, alt = "", className = "", style, spin = true, params, interactive = true, fit = 1.25 }: { img: string; alt?: string; className?: string; style?: React.CSSProperties; spin?: boolean; params?: Params; interactive?: boolean; fit?: number }) {
   const p = params ?? paramsForImg(img);
   if (p) {
     return (
