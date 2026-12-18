@@ -179,7 +179,7 @@ function Inner(props: InnerProps) {
   const needsFit = useRef(0);
   const lastZoom = useRef(zoom);
   const aspectKey = size.width > 0 && size.height > 0 ? Math.round((size.width / size.height) * 10) : 0;
-  useEffect(() => { needsFit.current = 3; invalidate(); }, [fitKey, ortho, aspectKey, invalidate]);
+  useEffect(() => { needsFit.current = 10; invalidate(); }, [fitKey, ortho, aspectKey, invalidate]);
   useFrame((state) => {
     if (needsFit.current <= 0 || !root.current) return;
     needsFit.current -= 1; // run on a few consecutive frames so late-mounting geometry is included

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft01Icon, ArrowUpDownIcon, SparklesIcon, PaintBrush02Icon, AiBrain01Icon, ArrowDown01Icon, Chair01Icon, Sofa01Icon, Lamp02Icon,
   Layers01Icon, CubeIcon, ShapesIcon, PaintBoardIcon, Sun03Icon, Idea01Icon, Share08Icon, Download04Icon, MoreHorizontalIcon,
@@ -50,13 +50,13 @@ const ENVS: { n: EnvName; c: string }[] = [
 ];
 const KEYS: [string, string][] = [["W / E / R", "Move · Rotate · Scale"], ["Esc", "Deselect, close panel"], ["Delete", "Hide selected part"], ["⌘Z / ⇧⌘Z", "Undo · Redo"], ["F", "Frame the model"], ["G", "Toggle floor grid"], ["X", "Exploded view"], ["M", "Measurements"], ["Space", "Auto-rotate"], ["?", "This list"]];
 
-function Popover({ title, sub, icon, onClose, children, style }: { title: string; sub?: string; icon: IconT; onClose: () => void; children: React.ReactNode; style?: React.CSSProperties }) {
+function Popover({ title, sub, icon, onClose, children, style, side }: { title: string; sub?: string; icon: IconT; onClose: () => void; children: React.ReactNode; style?: React.CSSProperties; side?: "l" | "r" }) {
   return (
-    <div className="popover col g12" style={{ position: "absolute", width: 260, padding: 14, zIndex: 20, animation: "pop .18s ease", maxHeight: "calc(100% - 220px)", overflowY: "auto", ...style }}>
+    <div className={`popover col g12 ${side ? `ed-pop-${side}` : ""}`} style={{ position: "absolute", width: 272, padding: 16, zIndex: 20, animation: "pop .18s ease", maxHeight: "calc(100% - 220px)", overflowY: "auto", ...style }}>
       <div className="row g10">
-        <span className="row center" style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid var(--border-subtle)" }}><Icon icon={icon} size={14} /></span>
+        <span className="row center" style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--surface-field)", flex: "none" }}><Icon icon={icon} size={16} /></span>
         <span className="col grow"><span className="label-sm">{title}</span>{sub && <span className="para-xs t-secondary">{sub}</span>}</span>
-        <button onClick={onClose} className="t-secondary" aria-label="Close"><Icon icon={Cancel01Icon} size={14} /></button>
+        <button onClick={onClose} className="ed-close" aria-label="Close"><Icon icon={Cancel01Icon} size={14} /></button>
       </div>
       {children}
     </div>
@@ -65,7 +65,7 @@ function Popover({ title, sub, icon, onClose, children, style }: { title: string
 
 function NumField({ label, value, onChange, accent, step = 1 }: { label: string; value: number; onChange: (v: number) => void; accent?: boolean; step?: number }) {
   return (
-    <label className="row g4 para-xs" style={{ flex: 1, height: 30, padding: "0 8px", borderRadius: 8, background: "var(--surface-field)", border: accent ? "1px solid var(--text-body)" : "1px solid transparent" }}>
+    <label className="row g4 para-xs" style={{ flex: 1, height: 32, padding: "0 8px", borderRadius: 10, background: "var(--surface-field)", border: accent ? "1px solid var(--text-body)" : "1px solid transparent" }}>
       <span className="t-secondary">{label}</span>
       <input type="number" step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="mono" style={{ width: "100%", background: "none", border: 0, outline: "none", fontSize: 11 }} />
     </label>
@@ -270,29 +270,29 @@ export function Editor() {
             api={api} models={models} ortho={view === "ortho"} autoRotate={spin} grid={grid} mood={mood} env={env} intensity={intensity} kelvin={kelvin} softness={soft} shadow={shadow}
             selected={selected} hidden={hidden} explode={explode} wire={wire} onPick={onPick}
             transformMode={tool === "transform" ? tmode : null} xform={xf} onXform={(n) => commit(p, n, tmode === "rotate" ? "Rotate" : tmode === "scale" ? "Scale" : "Move")}
-            measure={tool === "measure" ? unit : null} zoom={zoom} scanning={busy} fitPadding={1.55} dpr={detail === "high" ? [1, 2] : 1}
+            measure={tool === "measure" ? unit : null} zoom={zoom} scanning={busy} fitPadding={1.8} dpr={detail === "high" ? [1, 2] : 1}
             style={{ position: "absolute", inset: 0 }}
           />
         </div>
 
         {/* top bar */}
         <div className="editor-top">
-          <div className="glass row g10" style={{ width: 290, padding: "6px 10px 6px 6px", borderRadius: 999 }}>
+          <div className="glass row g10" style={{ width: "var(--ed-panel)", padding: "0 12px 0 7px", borderRadius: 999 }}>
             <Link href="/projects" className="icon-btn sm" style={{ border: "1px solid var(--border-subtle)" }} aria-label="Back"><Icon icon={ArrowLeft01Icon} size={16} /></Link>
             <span className="col grow"><span className="label-sm">{name}</span><span className="para-xs t-secondary">Project · Furniture{hist.past.length ? ` · ${hist.past.length} edit${hist.past.length > 1 ? "s" : ""}` : ""}</span></span>
-            <button onClick={() => t("add")} className="t-secondary" aria-label="Switch piece"><Icon icon={ArrowUpDownIcon} size={16} /></button>
+            <button onClick={() => t("add")} className="icon-btn sm" aria-label="Switch piece" title="Switch piece"><Icon icon={ArrowUpDownIcon} size={16} /></button>
           </div>
           <div className="segmented glass">
             <button className={view === "ortho" ? "active" : ""} onClick={() => setView("ortho")}>Orthographic</button>
             <button className={view === "persp" ? "active" : ""} onClick={() => setView("persp")}>Perspective</button>
           </div>
-          <div className="glass row g6" style={{ padding: 5, borderRadius: 999, position: "relative" }}>
-            <Link href="/share" className="btn btn-secondary" style={{ height: 36 }}><Icon icon={Share08Icon} size={16} />Share</Link>
-            <button className="btn btn-inverse" style={{ height: 36 }} onClick={() => setMenu(menu === "export" ? null : "export")}><Icon icon={Download04Icon} size={16} />Export</button>
+          <div className="glass row g6" style={{ padding: "0 5px", borderRadius: 999, position: "relative", width: "var(--ed-panel)", justifyContent: "flex-end" }}>
+            <Link href="/share" className="btn btn-secondary"><Icon icon={Share08Icon} size={16} />Share</Link>
+            <button className="btn btn-inverse" onClick={() => setMenu(menu === "export" ? null : "export")}><Icon icon={Download04Icon} size={16} />Export</button>
             <button className="icon-btn sm" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Toggle theme"><Icon icon={theme === "dark" ? Sun03Icon : Moon02Icon} size={18} /></button>
             <button className="icon-btn sm" aria-label="More" onClick={() => setMenu(menu === "more" ? null : "more")}><Icon icon={MoreHorizontalIcon} size={18} /></button>
             {menu === "export" && (
-              <div className="popover col" style={{ position: "absolute", right: 0, top: 52, width: 250, padding: 6, zIndex: 30 }}>
+              <div className="popover col" style={{ position: "absolute", right: 0, top: 56, width: 250, padding: 6, zIndex: 30 }}>
                 {([["glb", CubeIcon, "Download GLB", "Web, Blender, Unity"], ["usdz", ImageAdd01Icon, "Download USDZ", "AR Quick Look on iPhone"], ["png", Image01Icon, "Save PNG", "Snapshot of the viewport"]] as const).map(([k, ic, l, d]) => (
                   <button key={k} className="list-row" onClick={() => doExport(k)}><Icon icon={ic} size={16} /><span className="col grow" style={{ textAlign: "left" }}><span className="label-xs">{l}</span><span className="para-xs t-secondary">{d}</span></span></button>
                 ))}
@@ -300,7 +300,7 @@ export function Editor() {
               </div>
             )}
             {menu === "more" && (
-              <div className="popover col" style={{ position: "absolute", right: 0, top: 52, width: 230, padding: 6, zIndex: 30 }}>
+              <div className="popover col" style={{ position: "absolute", right: 0, top: 56, width: 230, padding: 6, zIndex: 30 }}>
                 <Link href="/share/versions" className="list-row para-xs">Version history</Link>
                 <Link href="/render" className="list-row para-xs">Render this model</Link>
                 <Link href="/room" className="list-row para-xs">Place in a room</Link>
@@ -311,51 +311,48 @@ export function Editor() {
         </div>
 
         {/* left panel */}
-        <aside className="glass editor-left col g16">
+        <aside className="glass editor-left">
           <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>
-            <button className={`grow ${mode === "ai" ? "active" : ""}`} style={{ justifyContent: "center" }} onClick={() => setMode("ai")} aria-label="AI settings"><Icon icon={SparklesIcon} size={16} /></button>
-            <button className={`grow ${mode === "manual" ? "active" : ""}`} style={{ justifyContent: "center" }} onClick={() => setMode("manual")} aria-label="Manual settings"><Icon icon={PaintBrush02Icon} size={16} /></button>
+            <button className={`grow ${mode === "ai" ? "active" : ""}`} style={{ justifyContent: "center" }} onClick={() => setMode("ai")}><Icon icon={SparklesIcon} size={16} />AI</button>
+            <button className={`grow ${mode === "manual" ? "active" : ""}`} style={{ justifyContent: "center" }} onClick={() => setMode("manual")}><Icon icon={PaintBrush02Icon} size={16} />Manual</button>
           </div>
           {mode === "ai" ? <>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={AiBrain01Icon} size={16} />AI model</span>
-              <label className="input" style={{ height: 56, borderRadius: 14 }}><span className="col grow"><select defaultValue="pro2" style={{ fontWeight: 500 }}><option value="pro2">Form Pro 2</option><option value="fast">Form Fast</option><option value="pro1">Form Pro 1</option></select><span className="para-xs t-secondary">High-fidelity furniture generation</span></span><Icon icon={ArrowDown01Icon} size={16} /></label>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={AiBrain01Icon} size={16} />AI model</span>
+              <label className="input" style={{ height: 56 }}><span className="col grow"><select defaultValue="pro2" style={{ fontWeight: 500 }}><option value="pro2">Form Pro 2</option><option value="fast">Form Fast</option><option value="pro1">Form Pro 1</option></select><span className="para-xs t-secondary">High-fidelity furniture generation</span></span><Icon icon={ArrowDown01Icon} size={16} /></label>
             </div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={Chair01Icon} size={16} />Category</span>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={Chair01Icon} size={16} />Category</span>
               <div className="row wrap g6">{CATS.map((c) => {
                 const on = c.kind === p.kind || (c.kind === "coffee" && p.kind === "roundtable") || (c.kind === "sideboard" && p.kind === "shelf") || (c.kind === "arclamp" && p.kind === "tablelamp") || (c.kind === "lounge" && p.kind === "diningchair");
                 return <button key={c.label} className={`chip sm ${on ? "active" : ""}`} onClick={() => switchKind(c.kind)}><Icon icon={c.icon} size={14} />{c.label}</button>;
               })}</div>
             </div>
-            <div className="row between para-sm t-body"><span className="row g6"><Icon icon={Layers01Icon} size={16} />Total variations</span>
-              <span className="row g8"><button onClick={() => setVars(Math.max(1, vars - 1))} aria-label="Fewer"><Icon icon={MinusSignIcon} size={14} /></button><span className="label-sm">{vars}</span><button onClick={() => setVars(Math.min(6, vars + 1))} aria-label="More"><Icon icon={Add01Icon} size={14} /></button></span></div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={CubeIcon} size={16} />Mesh detail</span>
+            <div className="row between"><span className="ed-h"><Icon icon={Layers01Icon} size={16} />Total variations</span>
+              <span className="row g8"><button className="ed-step" onClick={() => setVars(Math.max(1, vars - 1))} aria-label="Fewer"><Icon icon={MinusSignIcon} size={14} /></button><span className="label-sm" style={{ width: 16, textAlign: "center" }}>{vars}</span><button className="ed-step" onClick={() => setVars(Math.min(6, vars + 1))} aria-label="More"><Icon icon={Add01Icon} size={14} /></button></span></div>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={CubeIcon} size={16} />Mesh detail</span>
               <div className="grid-2" style={{ gap: 8 }}>
                 {([["standard", "Standard", "~20k tris", CubeIcon], ["high", "High detail", "~120k tris", ShapesIcon]] as const).map(([k, l, s, ic]) => (
-                  <button key={k} onClick={() => setDetail(k)} className="col center g6" style={{ padding: "16px 8px", borderRadius: 14, ...pick(detail === k) }}>
-                    <Icon icon={ic} size={28} strokeWidth={1.3} /><span className="label-sm">{l}</span><span className="para-xs t-secondary">{s}</span>
+                  <button key={k} onClick={() => setDetail(k)} className="col center g6 ed-card" style={{ padding: "14px 8px", ...pick(detail === k) }}>
+                    <Icon icon={ic} size={24} strokeWidth={1.4} /><span className="label-sm">{l}</span><span className="para-xs t-secondary">{s}</span>
                   </button>
                 ))}
               </div>
             </div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={PaintBoardIcon} size={16} />Style</span>
-              <label className="input" style={{ height: 40, borderRadius: 12 }}><select value={style} onChange={(e) => { setStyle(e.target.value); commit({ ...p, ...STYLES[e.target.value] }, null, `${e.target.value} style`); flash(`Applied ${e.target.value} style`); }}>{Object.keys(STYLES).map((s) => <option key={s}>{s}</option>)}</select><Icon icon={ArrowDown01Icon} size={16} /></label>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={PaintBoardIcon} size={16} />Style</span>
+              <label className="input" style={{ height: 40 }}><select value={style} onChange={(e) => { setStyle(e.target.value); commit({ ...p, ...STYLES[e.target.value] }, null, `${e.target.value} style`); flash(`Applied ${e.target.value} style`); }}>{Object.keys(STYLES).map((s) => <option key={s}>{s}</option>)}</select><Icon icon={ArrowDown01Icon} size={16} /></label>
             </div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={Idea01Icon} size={16} />Lighting mood</span>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={Idea01Icon} size={16} />Lighting mood</span>
               <div className="grid-3" style={{ gap: 8 }}>{([["Studio", Sun03Icon], ["Soft", Idea01Icon], ["Natural", Lamp02Icon]] as const).map(([m, ic]) => (
-                <button key={m} onClick={() => setMood(m)} className="col center g6 para-xs" style={{ padding: "12px 4px", borderRadius: 12, ...pick(mood === m) }}><Icon icon={ic} size={18} />{m}</button>
+                <button key={m} onClick={() => setMood(m)} className="col center g6 para-xs ed-card" style={{ padding: "12px 4px", ...pick(mood === m) }}><Icon icon={ic} size={20} />{m}</button>
               ))}</div>
             </div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={SparklesIcon} size={16} />Creativity level</span>
-              <div style={{ position: "relative", height: 32, borderRadius: 10, background: "var(--surface-field)", overflow: "hidden" }}>
-                <div style={{ position: "absolute", inset: 0, width: `${creativity}%`, background: "linear-gradient(90deg,#6b3d20,#c47b45)", borderRadius: 10 }} />
-                <input type="range" min={0} max={100} value={creativity} onChange={(e) => setCreativity(+e.target.value)} aria-label="Creativity" style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }} />
-              </div>
+            <div className="ed-sec"><span className="row between"><span className="ed-h"><Icon icon={SparklesIcon} size={16} />Creativity level</span><span className="mono para-xs t-body">{creativity}%</span></span>
+              <input type="range" className="range" min={0} max={100} value={creativity} onChange={(e) => setCreativity(+e.target.value)} aria-label="Creativity" style={{ margin: "6px 0 2px", background: `linear-gradient(90deg, var(--accent-400) ${creativity}%, var(--surface-strong) ${creativity}%)` }} />
               <div className="row between para-xs t-secondary"><span>Faithful</span><span>Experimental</span></div>
             </div>
-            <div className="col g8"><span className="row g6 para-sm t-body"><Icon icon={ImageAdd01Icon} size={16} />Texture resolution</span>
-              <label className="input" style={{ height: 40, borderRadius: 12 }}><select defaultValue="4K · PBR"><option>2K · PBR</option><option>4K · PBR</option><option>8K · PBR</option></select><Icon icon={ArrowDown01Icon} size={16} /></label>
+            <div className="ed-sec"><span className="ed-h"><Icon icon={ImageAdd01Icon} size={16} />Texture resolution</span>
+              <label className="input" style={{ height: 40 }}><select defaultValue="4K · PBR"><option>2K · PBR</option><option>4K · PBR</option><option>8K · PBR</option></select><Icon icon={ArrowDown01Icon} size={16} /></label>
             </div>
-            <button className="btn btn-secondary" onClick={regenerate} disabled={busy}><Icon icon={SparklesIcon} size={16} />Generate {vars} variations</button>
+            <div className="ed-foot"><button className="btn btn-primary btn-block" onClick={regenerate} disabled={busy}><Icon icon={SparklesIcon} size={16} />Generate {vars} variations</button></div>
           </> : <>
             <div className="row between"><span className="label-sm">{selected ? `Selected · ${PART_LABEL[selected]}` : "Whole object"}</span>{selected && <button className="para-xs t-secondary" onClick={() => setSelected(null)}>Clear</button>}</div>
             <span className="para-xs t-secondary">Size (cm)</span>
@@ -376,13 +373,13 @@ export function Editor() {
             ))}
             {hasLegs && <>
               <span className="para-xs t-secondary">Legs</span>
-              <label className="input" style={{ height: 40, borderRadius: 12 }}><select value={p.legs} onChange={(e) => setParam("legs", e.target.value as LegStyle, "Legs")}>{LEGS.map((l) => <option key={l.id} value={l.id}>{l.n}</option>)}</select></label>
+              <label className="input" style={{ height: 40 }}><select value={p.legs} onChange={(e) => setParam("legs", e.target.value as LegStyle, "Legs")}>{LEGS.map((l) => <option key={l.id} value={l.id}>{l.n}</option>)}</select></label>
             </>}
             {(p.kind === "lounge" || p.kind === "sofa") && <>
               <span className="para-xs t-secondary">Armrests</span>
-              <div className="segmented" style={{ background: "var(--surface-field)" }}>{(["standard", "thin", "none"] as const).map((a) => <button key={a} className={`grow ${p.arms === a ? "active" : ""}`} style={{ height: 30, justifyContent: "center", textTransform: "capitalize" }} onClick={() => setParam("arms", a, "Armrests")}>{a}</button>)}</div>
+              <div className="segmented" style={{ background: "var(--surface-field)" }}>{(["standard", "thin", "none"] as const).map((a) => <button key={a} className={`grow ${p.arms === a ? "active" : ""}`} style={{ height: 32, justifyContent: "center", textTransform: "capitalize" }} onClick={() => setParam("arms", a, "Armrests")}>{a}</button>)}</div>
               <span className="para-xs t-secondary">Back</span>
-              <div className="segmented" style={{ background: "var(--surface-field)" }}>{(["low", "high"] as const).map((a) => <button key={a} className={`grow ${p.back === a ? "active" : ""}`} style={{ height: 30, justifyContent: "center", textTransform: "capitalize" }} onClick={() => setParam("back", a, "Back height")}>{a}</button>)}</div>
+              <div className="segmented" style={{ background: "var(--surface-field)" }}>{(["low", "high"] as const).map((a) => <button key={a} className={`grow ${p.back === a ? "active" : ""}`} style={{ height: 32, justifyContent: "center", textTransform: "capitalize" }} onClick={() => setParam("back", a, "Back height")}>{a}</button>)}</div>
             </>}
             <Slider label="Cushion and edge softness" value={p.cushion} min={0.6} max={1.5} step={0.05} display={`${Math.round(p.cushion * 100)}%`} onChange={(v) => setP({ ...p, cushion: v })} />
             {p.legs === "tapered" && <Slider label="Leg taper" value={p.taper} min={0} max={1} step={0.05} display={`${Math.round(p.taper * 100)}%`} onChange={(v) => setP({ ...p, taper: v })} />}
@@ -407,18 +404,19 @@ export function Editor() {
         </div>
 
         {/* selection chip */}
-        {selected && tool !== "compare" && (
+        {selected && (!tool || tool === "select" || tool === "transform") && (
           <div className="glass row g8 editor-chip">
             <span className="dot" style={{ background: "var(--accent-400)" }} />
             <span className="label-xs">{PART_LABEL[selected]}</span>
             <span className="para-xs t-secondary">{matById(p[slotFor(p, selected)]).label}</span>
+            <span className="ed-sep" />
             <button className="chip sm" onClick={() => setTool("material")}><Icon icon={PaintBoardIcon} size={12} />Material</button>
             <button className="chip sm" onClick={() => setTool("ai")}><Icon icon={MagicWand01Icon} size={12} />AI</button>
             <button className="chip sm" onClick={() => { setHidden([...hidden, selected]); setSelected(null); }}><Icon icon={ViewOffIcon} size={12} />Hide</button>
           </div>
         )}
         {hidden.length > 0 && tool !== "layers" && (
-          <button className="glass chip sm" style={{ position: "absolute", left: 360, bottom: 140, zIndex: 6 }} onClick={() => setHidden([])}><Icon icon={ViewIcon} size={12} />Show {hidden.length} hidden part{hidden.length > 1 ? "s" : ""}</button>
+          <button className="glass chip sm" style={{ position: "absolute", left: "calc(var(--ed-panel) + 70px)", bottom: 140, zIndex: 6 }} onClick={() => setHidden([])}><Icon icon={ViewIcon} size={12} />Show {hidden.length} hidden part{hidden.length > 1 ? "s" : ""}</button>
         )}
 
         {/* compare chrome */}
@@ -432,10 +430,10 @@ export function Editor() {
 
         {/* popovers */}
         {tool === "transform" && (
-          <Popover title="Transform" sub="Drag the gizmo or type values" icon={Move01Icon} onClose={() => setTool(null)} style={{ left: 370, top: 64 }}>
+          <Popover title="Transform" sub="Drag the gizmo or type values" icon={Move01Icon} onClose={() => setTool(null)} side="l">
             <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>
               {([["translate", "Move", ThreeDMoveIcon, "W"], ["rotate", "Rotate", ThreeDRotateIcon, "E"], ["scale", "Scale", ThreeDScaleIcon, "R"]] as const).map(([m, l, ic, k]) => (
-                <button key={m} className={`grow ${tmode === m ? "active" : ""}`} style={{ height: 30, fontSize: 11, justifyContent: "center" }} onClick={() => setTmode(m)} title={`${l} (${k})`}><Icon icon={ic} size={14} />{l}</button>
+                <button key={m} className={`grow ${tmode === m ? "active" : ""}`} style={{ height: 32, fontSize: 12, padding: "0 8px", justifyContent: "center" }} onClick={() => setTmode(m)} title={`${l} (${k})`}><Icon icon={ic} size={14} />{l}</button>
               ))}
             </div>
             <span className="para-xs t-secondary">Position (cm)</span>
@@ -451,8 +449,8 @@ export function Editor() {
           </Popover>
         )}
         {tool === "measure" && (
-          <Popover title="Measurements" sub="Real-world scale" icon={RulerIcon} onClose={() => setTool(null)} style={{ left: 370, top: 64 }}>
-            <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>{(["cm", "in", "mm"] as const).map((u) => <button key={u} className={`grow ${unit === u ? "active" : ""}`} style={{ justifyContent: "center", height: 30 }} onClick={() => setUnit(u)}>{u}</button>)}</div>
+          <Popover title="Measurements" sub="Real-world scale" icon={RulerIcon} onClose={() => setTool(null)} side="l">
+            <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>{(["cm", "in", "mm"] as const).map((u) => <button key={u} className={`grow ${unit === u ? "active" : ""}`} style={{ justifyContent: "center", height: 32 }} onClick={() => setUnit(u)}>{u}</button>)}</div>
             {[["Overall W×D×H", `${conv(dims.w)}×${conv(dims.d)}×${conv(dims.h)}`], ...(p.kind === "lounge" || p.kind === "sofa" || p.kind === "diningchair" ? [["Seat height", conv(42 * p.sy * xf.scale[1])], ["Seat depth", conv(52 * p.sz * xf.scale[2])]] : []), ["Footprint", `${((dims.w * dims.d) / 10000).toFixed(2)} m²`]].map(([k, v]) => <div key={k as string} className="row between para-xs"><span className="t-body">{k}</span><span className="mono">{v}</span></div>)}
             <div className="row g6 para-xs" style={{ padding: "8px 10px", borderRadius: 8, background: "var(--surface-field)" }}>
               {dims.w <= 90 ? <><span style={{ color: "var(--success)" }}><Icon icon={Tick02Icon} size={14} /></span>Fits through a 90 cm doorway</> : <><span className="t-accent"><Icon icon={RulerIcon} size={14} /></span>Wider than a 90 cm door, tilt to move</>}
@@ -460,15 +458,15 @@ export function Editor() {
           </Popover>
         )}
         {tool === "material" && (
-          <Popover title="Material library" sub={`Applying to ${selected ? PART_LABEL[selected] : slotLabel[targetSlot]}`} icon={PaintBoardIcon} onClose={() => setTool(null)} style={{ right: 320, top: 64, width: 290 }}>
-            <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>{(["Wood", "Fabric", "Leather", "Metal", "Stone"] as const).map((w) => <button key={w} className={`grow ${matTab === w ? "active" : ""}`} style={{ height: 28, fontSize: 11, padding: "0 6px", justifyContent: "center" }} onClick={() => setMatTab(w)}>{w}</button>)}</div>
-            <span className="input" style={{ height: 34, borderRadius: 10 }}><Icon icon={Search01Icon} size={14} /><input placeholder="Search materials" value={matQuery} onChange={(e) => setMatQuery(e.target.value)} style={{ fontSize: 12 }} /></span>
+          <Popover title="Material library" sub={`Applying to ${selected ? PART_LABEL[selected] : slotLabel[targetSlot]}`} icon={PaintBoardIcon} onClose={() => setTool(null)} side="r" style={{ width: 292 }}>
+            <div className="segmented" style={{ background: "var(--surface-field)", width: "100%" }}>{(["Wood", "Fabric", "Leather", "Metal", "Stone"] as const).map((w) => <button key={w} className={`grow ${matTab === w ? "active" : ""}`} style={{ height: 32, fontSize: 12, padding: "0 6px", justifyContent: "center" }} onClick={() => setMatTab(w)}>{w}</button>)}</div>
+            <span className="input" style={{ height: 36 }}><Icon icon={Search01Icon} size={14} /><input placeholder="Search materials" value={matQuery} onChange={(e) => setMatQuery(e.target.value)} style={{ fontSize: 12 }} /></span>
             <div className="grid-3" style={{ gap: 8 }}>{matsShown.map((m) => {
               const on = p[targetSlot] === m.id;
               return (
                 <button key={m.id} className="col g4" style={{ textAlign: "left" }} onClick={() => { commit({ ...p, [targetSlot]: m.id }, null, `${slotLabel[targetSlot]}: ${m.label}`); }}>
-                  <span style={{ height: 40, borderRadius: 8, background: m.swatch, outline: on ? "2px solid var(--border-selected)" : "none", outlineOffset: 1 }} />
-                  <span className="para-xs t-body">{m.label}</span>
+                  <span style={{ height: 44, borderRadius: 10, background: m.swatch, outline: on ? "2px solid var(--border-selected)" : "none", outlineOffset: 1 }} />
+                  <span className="para-xs t-body truncate">{m.label}</span>
                 </button>
               );
             })}</div>
@@ -477,12 +475,12 @@ export function Editor() {
           </Popover>
         )}
         {tool === "parts" && (
-          <Popover title="Parts" sub={`${parts.length} parts · click to select`} icon={HierarchyIcon} onClose={() => setTool(null)} style={{ right: 320, top: 64, width: 270 }}>
+          <Popover title="Parts" sub={`${parts.length} parts · click to select`} icon={HierarchyIcon} onClose={() => setTool(null)} side="r">
             <div className="row wrap g6">{parts.map((pt) => <button key={pt} className={`chip sm ${selected === pt ? "active" : ""}`} onClick={() => onPick(selected === pt ? null : pt)}>{PART_LABEL[pt]}</button>)}</div>
             {hasLegs && <>
-              <span className="label-xs" style={{ marginTop: 4 }}>Swap legs</span>
+              <span className="para-xs t-secondary" style={{ marginTop: 4 }}>Swap legs</span>
               {LEGS.map((l) => (
-                <button key={l.id} onClick={() => setParam("legs", l.id, `Legs: ${l.n}`)} className="row g10" style={{ padding: 8, borderRadius: 10, background: p.legs === l.id ? "var(--surface-strong)" : "var(--surface-field)", border: p.legs === l.id ? "1px solid var(--border-subtle)" : "1px solid transparent", textAlign: "left" }}>
+                <button key={l.id} onClick={() => setParam("legs", l.id, `Legs: ${l.n}`)} className="row g10" style={{ padding: 8, borderRadius: 12, background: p.legs === l.id ? "var(--surface-strong)" : "var(--surface-field)", border: p.legs === l.id ? "1px solid var(--border-subtle)" : "1px solid transparent", textAlign: "left" }}>
                   <span className="row center" style={{ width: 32, height: 32, borderRadius: 8, background: "var(--surface-thumb)" }}><svg width="20" height="22" viewBox="0 0 20 22" stroke="currentColor" fill="none" strokeWidth="1.5">{l.id === "swivel" ? <path d="M10 2v12M3 20l7-6 7 6" /> : l.id === "sled" ? <path d="M3 2v14h14V2M1 18h18" /> : l.id === "hairpin" ? <path d="M4 2l3 18M16 2l-3 18M7 20h6" /> : <path d={l.id === "straight" ? "M5 2v18M15 2v18" : "M5 2l1 18M15 2l-1 18"} />}</svg></span>
                   <span className="col grow"><span className="label-sm">{l.n}</span><span className="para-xs t-secondary">{l.d}</span></span>
                   {p.legs === l.id && <Icon icon={Tick02Icon} size={16} />}
@@ -493,7 +491,7 @@ export function Editor() {
           </Popover>
         )}
         {tool === "ai" && (
-          <div className="popover col g10" style={{ position: "absolute", left: "50%", bottom: 150, transform: "translateX(-50%)", width: 380, padding: 14, zIndex: 20 }}>
+          <div className="popover col g12" style={{ position: "absolute", left: "50%", bottom: 140, transform: "translateX(-50%)", width: 400, padding: 16, zIndex: 20 }}>
             <div className="row between"><span className="row g6 label-sm"><span className="t-accent"><Icon icon={MagicWand01Icon} size={16} /></span>{selected ? `Reshape ${PART_LABEL[selected]}` : "Edit with AI"}</span><span className="tag" style={{ fontSize: 10 }}>−4 credits</span></div>
             <form className="row g8 quote" style={{ padding: "8px 8px 8px 12px" }} onSubmit={(e) => { e.preventDefault(); runAI(aiText, selected ? PART_LABEL[selected].toLowerCase() : undefined); setTool(null); }}>
               <textarea value={aiText} onChange={(e) => setAiText(e.target.value)} rows={2} className="para-sm grow" style={{ background: "none", border: 0, outline: "none", resize: "none", color: "var(--text-primary)" }} />
@@ -503,8 +501,8 @@ export function Editor() {
           </div>
         )}
         {tool === "lighting" && (
-          <Popover title="Lighting & environment" sub="Live in the viewport" icon={Idea01Icon} onClose={() => setTool(null)} style={{ right: 320, top: 64, width: 270 }}>
-            <div className="grid-2" style={{ gap: 8 }}>{ENVS.map((e) => <button key={e.n} onClick={() => setEnv(e.n)} className="col g4" style={{ textAlign: "left" }}><span style={{ height: 48, borderRadius: 10, background: e.c, outline: env === e.n ? "2px solid var(--border-selected)" : "none", outlineOffset: 1 }} /><span className="para-xs t-body">{e.n}</span></button>)}</div>
+          <Popover title="Lighting & environment" sub="Live in the viewport" icon={Idea01Icon} onClose={() => setTool(null)} side="r">
+            <div className="grid-2" style={{ gap: 8 }}>{ENVS.map((e) => <button key={e.n} onClick={() => setEnv(e.n)} className="col g4" style={{ textAlign: "left" }}><span style={{ height: 52, borderRadius: 10, background: e.c, outline: env === e.n ? "2px solid var(--border-selected)" : "none", outlineOffset: 1 }} /><span className="para-xs t-body">{e.n}</span></button>)}</div>
             <Slider label="Intensity" value={intensity} min={10} max={160} display={`${intensity}%`} onChange={setIntensity} />
             <Slider label="Color temperature" value={temp} min={0} max={100} display={`${kelvin} K`} onChange={setTemp} />
             <Slider label="Shadow softness" value={soft} min={0} max={100} display={(soft / 100).toFixed(1)} onChange={setSoft} />
@@ -512,12 +510,12 @@ export function Editor() {
           </Popover>
         )}
         {tool === "layers" && (
-          <Popover title="Layers" sub={`${name} · ${parts.length} parts`} icon={Layers01Icon} onClose={() => setTool(null)} style={{ left: 370, top: 64, width: 250 }}>
-            <span className="label-xs">⌄ {name}</span>
+          <Popover title="Layers" sub={`${name} · ${parts.length} parts`} icon={Layers01Icon} onClose={() => setTool(null)} side="l">
+            <span className="para-xs t-secondary">Object · {name}</span>
             {parts.map((pt) => {
               const off = hidden.includes(pt);
               return (
-                <div key={pt} className="row g8 para-xs" style={{ padding: "6px 8px", borderRadius: 8, background: selected === pt ? "var(--surface-strong)" : undefined, border: selected === pt ? "1px solid var(--border-subtle)" : "1px solid transparent", opacity: off ? 0.5 : 1 }}>
+                <div key={pt} className="row g8 para-xs" style={{ padding: "0 8px", height: 32, borderRadius: 10, background: selected === pt ? "var(--surface-strong)" : undefined, border: selected === pt ? "1px solid var(--border-subtle)" : "1px solid transparent", opacity: off ? 0.5 : 1 }}>
                   <Icon icon={CubeIcon} size={12} />
                   <button className="grow" style={{ textAlign: "left" }} onClick={() => onPick(selected === pt ? null : pt)}>{PART_LABEL[pt]} <span className="t-secondary">· {matById(p[slotFor(p, pt)]).label}</span></button>
                   <button onClick={() => setHidden(off ? hidden.filter((h) => h !== pt) : [...hidden, pt])} aria-label={off ? "Show" : "Hide"}><Icon icon={off ? ViewOffIcon : ViewIcon} size={12} /></button>
@@ -528,12 +526,12 @@ export function Editor() {
               <button className="chip sm" disabled={!selected} onClick={() => selected && setHidden(parts.filter((x) => x !== selected))}>Isolate</button>
               <button className="chip sm" onClick={() => setHidden([])}>Show all</button>
             </div>
-            <span className="label-xs">⌄ Environment</span>
-            {[["Key light", `${kelvin} K`], ["Fill light", mood], ["Camera", view === "ortho" ? "Orthographic" : "35 mm"]].map(([n, k]) => <span key={n} className="row g8 para-xs" style={{ padding: "6px 8px" }}><Icon icon={Sun03Icon} size={12} /><span className="grow">{n}</span><span className="t-secondary">{k}</span></span>)}
+            <span className="para-xs t-secondary">Environment</span>
+            {[["Key light", `${kelvin} K`], ["Fill light", mood], ["Camera", view === "ortho" ? "Orthographic" : "35 mm"]].map(([n, k]) => <span key={n} className="row g8 para-xs" style={{ padding: "0 8px", height: 32 }}><Icon icon={Sun03Icon} size={12} /><span className="grow">{n}</span><span className="t-secondary">{k}</span></span>)}
           </Popover>
         )}
         {tool === "add" && (
-          <Popover title="Add or switch piece" sub="Loads a new parametric model" icon={Add01Icon} onClose={() => setTool(null)} style={{ left: "50%", bottom: 150, transform: "translateX(-50%)", width: 360 }}>
+          <Popover title="Add or switch piece" sub="Loads a new parametric model" icon={Add01Icon} onClose={() => setTool(null)} style={{ left: "50%", bottom: 140, transform: "translateX(-50%)", width: 360 }}>
             <div className="grid-2" style={{ gap: 6 }}>{ADD.map((a) => (
               <button key={a.kind} className={`list-row para-xs ${p.kind === a.kind ? "active" : ""}`} onClick={() => { switchKind(a.kind); setTool(null); }}><Icon icon={a.icon} size={16} />{KIND_LABEL[a.kind]}</button>
             ))}</div>
@@ -546,43 +544,44 @@ export function Editor() {
         )}
 
         {/* right panel */}
-        <aside className="glass editor-right col g12">
+        <aside className="glass editor-right col">
           <div className="row between"><span className="col"><span className="label-md">Variations</span><span className="para-xs t-secondary">{genStats.n} results · {genStats.s} s · {genStats.c} credits</span></span><button className="icon-btn sm" style={{ border: "1px solid var(--border-subtle)" }} onClick={regenerate} disabled={busy} aria-label="Regenerate"><Icon icon={RefreshIcon} size={16} /></button></div>
           <div className="grid-2" style={{ gap: 8 }}>{variants.slice(0, 6).map((v, i) => (
-            <button key={i} onClick={() => setVariant(i)} onDoubleClick={() => { commit(v, null, `Use V${i + 1}`); flash(`V${i + 1} applied`); }} style={{ position: "relative", height: 112, borderRadius: 16, overflow: "hidden", background: "var(--surface-thumb)", border: variant === i ? "2px solid var(--border-selected)" : "1px solid var(--border-tile)" }} aria-label={`Variation ${i + 1}`}>
+            <button key={i} onClick={() => setVariant(i)} onDoubleClick={() => { commit(v, null, `Use V${i + 1}`); flash(`V${i + 1} applied`); }} style={{ position: "relative", height: 112, borderRadius: 12, overflow: "hidden", background: "var(--surface-thumb)", border: variant === i ? "2px solid var(--border-selected)" : "1px solid var(--border-tile)" }} aria-label={`Variation ${i + 1}`}>
               <Viewport3D models={[{ p: v, id: `v${i}-${JSON.stringify(v)}` }]} controls={false} grid={false} ring={false} frameloop="demand" dpr={1} fitPadding={1.05} mood={mood} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
               <span className="label-xs" style={{ position: "absolute", left: 8, bottom: 6 }}>V{i + 1}</span>
               {variant === i && <span className="row center" style={{ position: "absolute", top: 6, right: 6, width: 18, height: 18, borderRadius: 9, background: "var(--accent-gradient)", color: "#1a0d04" }}><Icon icon={Tick02Icon} size={12} /></span>}
             </button>
           ))}</div>
           <div style={{ borderTop: "1px solid var(--border-subtle)" }} />
-          <span className="para-xs t-secondary">Prompt</span>
-          <p className="para-sm t-body">{describe(p)}</p>
-          <div className="row wrap g6">{[`${dims.w} × ${dims.d} × ${dims.h} cm`, detail === "high" ? "118k tris" : "21k tris", "PBR 4K", `${matById(p.frame).label.split(" ").pop()} · ${matById(p.fabric).label.split(" ").pop()}`].map((x) => <span key={x} className="tag">{x}</span>)}</div>
-          <label className="row between g8" style={{ padding: 12, borderRadius: 14, background: "var(--surface-field)" }}><span className="col"><span className="label-sm">Real-world proportions</span><span className="para-xs t-secondary">Ergonomic seat &amp; arm heights</span></span><input type="checkbox" className="toggle" checked={realWorld} onChange={(e) => { setRealWorld(e.target.checked); if (e.target.checked) commit({ ...p, sx: 1, sy: 1, sz: 1 }, null, "Real-world proportions"); }} /></label>
-          <div className="row g8"><button className="btn btn-primary grow" onClick={() => { commit(variants[variant], null, `Use V${variant + 1}`); flash(`V${variant + 1} applied to the scene`); }}>Use V{variant + 1}</button><button className="icon-btn" style={{ border: "1px solid var(--border-subtle)" }} onClick={() => doExport("glb")} aria-label="Download GLB" title="Download GLB"><Icon icon={Download04Icon} size={16} /></button></div>
+          <div className="col g6"><span className="para-xs t-secondary">Prompt</span>
+          <p className="para-sm t-body" style={{ margin: 0 }}>{describe(p)}</p></div>
+          <div className="row wrap g6">{[`${dims.w} × ${dims.d} × ${dims.h} cm`, detail === "high" ? "118k tris" : "21k tris", "PBR 4K"].map((x) => <span key={x} className="tag">{x}</span>)}</div>
+          <label className="row between g8" style={{ padding: 12, borderRadius: 12, background: "var(--surface-field)" }}><span className="col"><span className="label-sm">Real-world proportions</span><span className="para-xs t-secondary">Ergonomic seat &amp; arm heights</span></span><input type="checkbox" className="toggle" checked={realWorld} onChange={(e) => { setRealWorld(e.target.checked); if (e.target.checked) commit({ ...p, sx: 1, sy: 1, sz: 1 }, null, "Real-world proportions"); }} /></label>
+          <div className="row g8"><button className="btn btn-primary grow" onClick={() => { commit(variants[variant], null, `Use V${variant + 1}`); flash(`V${variant + 1} applied to the scene`); }}>Use V{variant + 1}</button><button className="icon-btn" style={{ width: 44, height: 44, border: "1px solid var(--border-subtle)" }} onClick={() => doExport("glb")} aria-label="Download GLB" title="Download GLB"><Icon icon={Download04Icon} size={16} /></button></div>
         </aside>
 
         {/* bottom toolbar */}
         <div className="editor-bottom col g8">
-          <div className="glass row g4" style={{ padding: 5, borderRadius: 999, alignSelf: "center" }}>
-            {toolbar.map((b) => (
-              <button key={b.k} title={b.label} aria-label={b.label} className={`rail-item ${tool === b.k || (b.k === "select" && tool === null) || (b.k === "dup" && dup) ? "active" : ""}`} style={{ width: 38, height: 38 }}
+          <div className="glass row g4" style={{ padding: 6, borderRadius: 999, alignItems: "center", justifyContent: "space-between" }}>
+            {toolbar.map((b, i) => (<Fragment key={b.k}>{(i === 2 || i === 6) && <span className="ed-sep" />}
+              <button title={b.label} aria-label={b.label} className={`rail-item ${tool === b.k || (b.k === "select" && tool === null) || (b.k === "dup" && dup) ? "active" : ""}`}
                 onClick={() => {
                   if (b.k === "dup") { setDup(!dup); return flash(dup ? "Removed the copy" : `Duplicated ${name}`); }
                   if (b.k === "del") { if (!selected) return flash("Click a part on the model first"); setHidden([...hidden, selected]); flash(`Hid ${PART_LABEL[selected]}`); setSelected(null); return; }
                   if (b.k === "select") { setTool(null); return; }
                   t(b.k as Tool);
-                }}><Icon icon={b.icon} size={18} /></button>
+                }}><Icon icon={b.icon} size={18} /></button></Fragment>
             ))}
-            <span className="row g4 para-xs" style={{ padding: "0 10px", height: 38, borderRadius: 999, background: "var(--surface-field)" }}>
-              <button onClick={() => setZoom(Math.max(40, zoom - 10))} aria-label="Zoom out">−</button><span className="label-xs" style={{ width: 36, textAlign: "center" }}>{zoom}%</span><button onClick={() => setZoom(Math.min(250, zoom + 10))} aria-label="Zoom in">+</button>
+            <span className="ed-sep" />
+            <span className="row g4 para-xs" style={{ padding: "0 4px", height: 36, borderRadius: 999, background: "var(--surface-field)" }}>
+              <button className="ed-close" onClick={() => setZoom(Math.max(40, zoom - 10))} aria-label="Zoom out"><Icon icon={MinusSignIcon} size={14} /></button><span className="label-xs mono" style={{ width: 40, textAlign: "center" }}>{zoom}%</span><button className="ed-close" onClick={() => setZoom(Math.min(250, zoom + 10))} aria-label="Zoom in"><Icon icon={Add01Icon} size={14} /></button>
             </span>
-            <button className="rail-item" style={{ width: 38, height: 38, opacity: hist.past.length ? 1 : 0.4 }} onClick={undo} aria-label="Undo" title={hist.past.length ? `Undo ${hist.past[hist.past.length - 1].label} (⌘Z)` : "Undo"}><Icon icon={Undo02Icon} size={18} /></button>
-            <button className={`rail-item ${tool === "compare" ? "active" : ""}`} style={{ width: 38, height: 38 }} onClick={() => t("compare")} aria-label="Compare versions" title="Compare versions"><Icon icon={ArrowDataTransferHorizontalIcon} size={18} /></button>
-            <button className="rail-item" style={{ width: 38, height: 38, opacity: hist.future.length ? 1 : 0.4 }} onClick={redo} aria-label="Redo" title="Redo (⇧⌘Z)"><Icon icon={Redo02Icon} size={18} /></button>
+            <span className="ed-sep" /><button className="rail-item" style={{ opacity: hist.past.length ? 1 : 0.4 }} onClick={undo} aria-label="Undo" title={hist.past.length ? `Undo ${hist.past[hist.past.length - 1].label} (⌘Z)` : "Undo"}><Icon icon={Undo02Icon} size={18} /></button>
+            <button className={`rail-item ${tool === "compare" ? "active" : ""}`} onClick={() => t("compare")} aria-label="Compare versions" title="Compare versions"><Icon icon={ArrowDataTransferHorizontalIcon} size={18} /></button>
+            <button className="rail-item" style={{ opacity: hist.future.length ? 1 : 0.4 }} onClick={redo} aria-label="Redo" title="Redo (⇧⌘Z)"><Icon icon={Redo02Icon} size={18} /></button>
           </div>
-          <form className="glass row g10" style={{ padding: "6px 6px 6px 16px", borderRadius: 999 }} onSubmit={(e) => { e.preventDefault(); if (prompt.trim()) { runAI(prompt); setPrompt(""); } }}>
+          <form className="glass row g10" style={{ height: 56, padding: "0 6px 0 18px", borderRadius: 999 }} onSubmit={(e) => { e.preventDefault(); if (prompt.trim()) { runAI(prompt); setPrompt(""); } }}>
             <span className="t-secondary"><Icon icon={SparklesIcon} size={18} /></span>
             <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Describe a change… “taper the legs more”" className="grow para-sm" style={{ background: "none", border: 0, outline: "none" }} />
             <span className="kbd">⌘K</span>
@@ -590,7 +589,7 @@ export function Editor() {
             <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? <span className="spinner" style={{ width: 16, height: 16 }} /> : <Icon icon={SparklesIcon} size={16} />}{busy ? "Working…" : "Generate"}</button>
           </form>
         </div>
-        {busy && <div className="glass row g8 editor-chip" style={{ top: 64 }}><span className="spinner" style={{ width: 14, height: 14 }} /><span className="label-xs">Form Pro 2 is reshaping your model…</span></div>}
+        {busy && <div className="glass row g8 editor-chip"><span className="spinner" style={{ width: 14, height: 14 }} /><span className="label-xs">Form Pro 2 is reshaping your model…</span></div>}
         {toast && <div className="toast popover row g8 para-sm"><span style={{ color: "var(--success)" }}><Icon icon={CheckmarkCircle02Icon} size={16} /></span>{toast}</div>}
       </div>
     </AppShell>
