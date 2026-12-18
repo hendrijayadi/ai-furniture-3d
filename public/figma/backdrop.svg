@@ -1,0 +1,71 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="1024" viewBox="0 0 1440 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Backdrop" opacity="0.45" clip-path="url(#clip0_0_479)">
+<rect width="1440" height="1024" fill="url(#paint0_linear_0_479)"/>
+<g id="Viewport / Floor grid" opacity="0.05" clip-path="url(#clip1_0_479)">
+<path id="Vector" d="M720 380L-3200 1024" stroke="white"/>
+<path id="Vector_2" d="M720 380L-2960 1024" stroke="white"/>
+<path id="Vector_3" d="M720 380L-2720 1024" stroke="white"/>
+<path id="Vector_4" d="M720 380L-2480 1024" stroke="white"/>
+<path id="Vector_5" d="M720 380L-2240 1024" stroke="white"/>
+<path id="Vector_6" d="M720 380L-2000 1024" stroke="white"/>
+<path id="Vector_7" d="M720 380L-1760 1024" stroke="white"/>
+<path id="Vector_8" d="M720 380L-1520 1024" stroke="white"/>
+<path id="Vector_9" d="M720 380L-1280 1024" stroke="white"/>
+<path id="Vector_10" d="M720 380L-1040 1024" stroke="white"/>
+<path id="Vector_11" d="M720 380L-800 1024" stroke="white"/>
+<path id="Vector_12" d="M720 380L-560 1024" stroke="white"/>
+<path id="Vector_13" d="M720 380L-320 1024" stroke="white"/>
+<path id="Vector_14" d="M720 380L-80 1024" stroke="white"/>
+<path id="Vector_15" d="M720 380L160 1024" stroke="white"/>
+<path id="Vector_16" d="M720 380L400 1024" stroke="white"/>
+<path id="Vector_17" d="M720 380L640 1024" stroke="white"/>
+<path id="Vector_18" d="M720 380L880 1024" stroke="white"/>
+<path id="Vector_19" d="M720 380L1120 1024" stroke="white"/>
+<path id="Vector_20" d="M720 380L1360 1024" stroke="white"/>
+<path id="Vector_21" d="M720 380L1600 1024" stroke="white"/>
+<path id="Vector_22" d="M720 380L1840 1024" stroke="white"/>
+<path id="Vector_23" d="M720 380L2080 1024" stroke="white"/>
+<path id="Vector_24" d="M720 380L2320 1024" stroke="white"/>
+<path id="Vector_25" d="M720 380L2560 1024" stroke="white"/>
+<path id="Vector_26" d="M720 380L2800 1024" stroke="white"/>
+<path id="Vector_27" d="M720 380L3040 1024" stroke="white"/>
+<path id="Vector_28" d="M720 380L3280 1024" stroke="white"/>
+<path id="Vector_29" d="M720 380L3520 1024" stroke="white"/>
+<path id="Vector_30" d="M720 380L3760 1024" stroke="white"/>
+<path id="Vector_31" d="M720 380L4000 1024" stroke="white"/>
+<path id="Vector_32" d="M720 380L4240 1024" stroke="white"/>
+<path id="Vector_33" d="M720 380L4480 1024" stroke="white"/>
+<path id="Vector_34" d="M0 383.4H1440" stroke="white"/>
+<path id="Vector_35" d="M0 392.7H1440" stroke="white"/>
+<path id="Vector_36" d="M0 407.4H1440" stroke="white"/>
+<path id="Vector_37" d="M0 427.4H1440" stroke="white"/>
+<path id="Vector_38" d="M0 452.4H1440" stroke="white"/>
+<path id="Vector_39" d="M0 482.3H1440" stroke="white"/>
+<path id="Vector_40" d="M0 517.1H1440" stroke="white"/>
+<path id="Vector_41" d="M0 556.7H1440" stroke="white"/>
+<path id="Vector_42" d="M0 601.1H1440" stroke="white"/>
+<path id="Vector_43" d="M0 650.1H1440" stroke="white"/>
+<path id="Vector_44" d="M0 703.7H1440" stroke="white"/>
+<path id="Vector_45" d="M0 761.9H1440" stroke="white"/>
+<path id="Vector_46" d="M0 824.6H1440" stroke="white"/>
+<path id="Vector_47" d="M0 891.8H1440" stroke="white"/>
+</g>
+<ellipse id="FX / Vignette" cx="792" cy="510" rx="950" ry="750" fill="url(#paint1_radial_0_479)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_479" x1="720" y1="0" x2="720" y2="1024" gradientUnits="userSpaceOnUse">
+<stop stop-color="#140D09"/>
+<stop offset="1" stop-color="#0C0907"/>
+</linearGradient>
+<radialGradient id="paint1_radial_0_479" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(792 510) scale(950 750)">
+<stop offset="0.55" stop-color="#08080A" stop-opacity="0"/>
+<stop offset="1" stop-color="#030304" stop-opacity="0.9"/>
+</radialGradient>
+<clipPath id="clip0_0_479">
+<rect width="1440" height="1024" fill="white"/>
+</clipPath>
+<clipPath id="clip1_0_479">
+<rect width="1440" height="1024" fill="white"/>
+</clipPath>
+</defs>
+</svg>

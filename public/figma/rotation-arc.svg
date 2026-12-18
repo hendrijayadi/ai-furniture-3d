@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="460" height="130" viewBox="0 0 460 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Viewport / Rotation arc">
+<path id="Vector" d="M10 65C7.73428 75.2062 15.7417 85.3889 33.2108 94.5164C50.68 103.644 76.9902 111.392 109.476 116.975C141.961 122.559 179.467 125.779 218.194 126.31C256.921 126.842 295.492 124.665 330 120" stroke-width="3" stroke-linecap="round" stroke="url(#paint0_linear_0_392)"/>
+<path id="Vector_2" d="M330 125C332.761 125 335 122.761 335 120C335 117.239 332.761 115 330 115C327.239 115 325 117.239 325 120C325 122.761 327.239 125 330 125Z" fill="#FFE3D0"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_392" x1="9.62413" y1="65" x2="330" y2="65" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F7B791" stop-opacity="0"/>
+<stop offset="1" stop-color="#F7B791"/>
+</linearGradient>
+</defs>
+</svg>
