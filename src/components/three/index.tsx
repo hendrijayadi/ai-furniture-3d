@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
+ 
 import dynamic from "next/dynamic";
 import type { ViewportProps } from "./Viewport";
 

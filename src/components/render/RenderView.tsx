@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Camera01Icon, Sun03Icon, Moon02Icon, PlayIcon, PauseIcon, Image01Icon, Video01Icon, SmartPhone01Icon, Hourglass,
-  Download04Icon, MoreHorizontalIcon, ArrowDown01Icon, SortingDownIcon, Globe02Icon, Add01Icon,
+  Camera01Icon, Sun03Icon, Moon02Icon, PlayIcon, PauseIcon, Image01Icon, SmartPhone01Icon, Hourglass,
+  Download04Icon, MoreHorizontalIcon, ArrowDown01Icon, SortingDownIcon, Globe02Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "../Icon";
 import { StudioShell, Float, KV } from "../StudioShell";

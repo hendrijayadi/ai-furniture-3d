@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight01Icon, SparklesIcon, Chair01Icon, Table01Icon, Lamp02Icon, Sofa01Icon, Cabinet01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/Icon";
-import { AppShell, SectionHeader } from "@/components/AppShell";
+import { SectionHeader } from "@/components/AppShell";
 import { AssetCard } from "@/components/AssetCard";
 import { projects, byId, user } from "@/lib/data";
 

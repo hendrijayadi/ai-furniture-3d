@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+ 
 import Link from "next/link";
 import { Edit02Icon, Location01Icon, LockIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/Icon";

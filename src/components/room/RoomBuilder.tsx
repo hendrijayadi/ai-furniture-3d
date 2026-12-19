@@ -1,11 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
 import { useRef, useState } from "react";
 import {
-  ArrowRight01Icon, RulerIcon, HierarchyIcon, Home01Icon, BedDoubleIcon, DiningTableIcon, ComputerDeskIcon, Sofa01Icon,
+  ArrowRight01Icon, RulerIcon, Home01Icon, BedDoubleIcon, DiningTableIcon, ComputerDeskIcon, Sofa01Icon,
   Search01Icon, Copy01Icon, Delete02Icon, Undo02Icon, CheckmarkCircle02Icon, PaintBoardIcon, Sun03Icon, Layers01Icon,
-  MagicWand01Icon, ViewIcon, ViewOffIcon, Image01Icon, File01Icon, PrinterIcon, Download04Icon, SmartPhone01Icon, Link01Icon,
+  MagicWand01Icon, ViewIcon, ViewOffIcon, Image01Icon, File01Icon, PrinterIcon, SmartPhone01Icon, Link01Icon,
   Globe02Icon, Edit02Icon, Square01Icon, Cursor01Icon, Upload04Icon, GridIcon, Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "../Icon";

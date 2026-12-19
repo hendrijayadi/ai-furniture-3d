@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Edit02Icon, SparklesIcon, CheckmarkCircle02Icon, Loading03Icon, Layers01Icon, Cancel01Icon, MagicWand01Icon, RefreshIcon,
+  Edit02Icon, SparklesIcon, CheckmarkCircle02Icon, Layers01Icon, Cancel01Icon, MagicWand01Icon, RefreshIcon,
   ArrowUpRight01Icon, Globe02Icon, Tag01Icon, FavouriteIcon, FolderAddIcon, Download04Icon, Alert02Icon, CustomerSupportIcon,
-  Undo02Icon, Delete02Icon, Coins01Icon,
+  Undo02Icon, Coins01Icon,
 } from "@hugeicons/core-free-icons";
 import { paramsForImg, type Params } from "../three";
 import { applyPrompt } from "../three/ai";

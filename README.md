@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Forma Studio — AI furniture in 3D
 
-## Getting Started
+A complete web app UI kit for an AI furniture design tool, built with Next.js, React and three.js. It matches the Figma file screen for screen, in dark and light mode.
 
-First, run the development server:
+## What's inside
+
+- 79 screens: onboarding, home, projects, AI generate, 3D editor, room builder, asset library, render, export, share, credits and billing, profile, settings, help and system states.
+- A real three.js editor: orbit, transform, measure, materials, parts, lighting, layers and compare.
+- Dark and light themes driven by CSS variables. The choice is saved in `localStorage` (`forma-theme`).
+- Mock data only. No backend, API keys or accounts are needed.
+
+## Requirements
+
+- Node.js 20 or newer
+- npm 10 or newer
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Make a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Lint the source |
+| `npm run typecheck` | Check types |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+src/
+  app/            One folder per route (home, editor, room, library, render, …)
+  components/     Shared UI: AppShell, Brand, Stage, AssetCard, SystemState, Theme
+    editor/       3D editor panels and toolbar
+    generate/     Prompt form, run, results and refine
+    room/         Room builder (2D plan, 3D view, AR)
+    library/      Asset library
+    render/       Render and export
+    share/        Sharing, comments and versions
+    settings/     Settings pages
+    three/        three.js viewport, procedural models, materials and AI helpers
+  lib/data.ts     Mock projects, assets and user
+public/
+  products/       Product photos used for thumbnails
+  figma/          Decorative SVGs exported from the Figma file
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Theming
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All colors live as CSS variables in `src/app/globals.css`, in two blocks: `[data-theme="dark"]` and `[data-theme="light"]`. The names follow the Figma variables (for example `--text-primary`, `--surface-field`, `--border-subtle`). Change a value once and every screen updates.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The accent color is set by `--text-accent` and `--icon-accent`, and by the button gradient in the `.btn-primary` rule.
 
-## Deploy on Vercel
+## Fonts and icons
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Font: Geist, loaded with the `geist` package.
+- Icons: Hugeicons free set (`@hugeicons/core-free-icons`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+The app is a standard Next.js project and deploys to Vercel or any Node host with `npm run build` and `npm run start`.
